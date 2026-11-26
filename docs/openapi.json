@@ -1,0 +1,927 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Sello Origen API",
+    "description": "Prototipo académico (caso ficticio Café Origen, variación A · Confianza). Decisiones de tres salidas (ACEPTA / RECHAZA / INDETERMINADO) con recibo explicable, compensaciones solo con aprobación humana, linter de políticas y promesas firmadas verificables sin conexión.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/v1/salud": {
+      "get": {
+        "tags": [
+          "operación"
+        ],
+        "summary": "Salud",
+        "operationId": "salud_v1_salud_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/decisiones": {
+      "post": {
+        "tags": [
+          "decisiones"
+        ],
+        "summary": "Evalúa un beneficio y devuelve una decisión explicable con su recibo",
+        "operationId": "crear_decision_v1_decisiones_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/decisiones/{decision_id}": {
+      "get": {
+        "tags": [
+          "decisiones"
+        ],
+        "summary": "Consulta el recibo de una decisión",
+        "operationId": "ver_decision_v1_decisiones__decision_id__get",
+        "parameters": [
+          {
+            "name": "decision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Decision Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/decisiones/{decision_id}/objeciones": {
+      "post": {
+        "tags": [
+          "decisiones"
+        ],
+        "summary": "El cliente objeta la decisión: se abre revisión humana con plazo",
+        "operationId": "objetar_v1_decisiones__decision_id__objeciones_post",
+        "parameters": [
+          {
+            "name": "decision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Decision Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudObjecion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/decisiones/{decision_id}/compensacion/aprobacion": {
+      "post": {
+        "tags": [
+          "decisiones"
+        ],
+        "summary": "Un humano con rol autorizado aprueba o rechaza la compensación recomendada",
+        "operationId": "aprobar_compensacion_v1_decisiones__decision_id__compensacion_aprobacion_post",
+        "parameters": [
+          {
+            "name": "decision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Decision Id"
+            }
+          },
+          {
+            "name": "x-rol",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Rol"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudAprobacion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/politicas": {
+      "get": {
+        "tags": [
+          "políticas"
+        ],
+        "summary": "Registro único de políticas versionadas",
+        "operationId": "politicas_v1_politicas_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/politicas/conflictos": {
+      "get": {
+        "tags": [
+          "políticas"
+        ],
+        "summary": "Linter: versiones solapadas sin precedencia",
+        "operationId": "conflictos_v1_politicas_conflictos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/politicas/validar": {
+      "post": {
+        "tags": [
+          "políticas"
+        ],
+        "summary": "Revisa una versión nueva ANTES de publicarla (no la guarda)",
+        "operationId": "validar_v1_politicas_validar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CandidataPolitica"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/politicas/defectos": {
+      "get": {
+        "tags": [
+          "políticas"
+        ],
+        "summary": "Defectos de política detectados por decisiones INDETERMINADO",
+        "operationId": "defectos_v1_politicas_defectos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/promesas": {
+      "post": {
+        "tags": [
+          "promesas"
+        ],
+        "summary": "Emite una promesa firmada (QR) solo para versiones aprobadas y sin conflicto",
+        "operationId": "emitir_v1_promesas_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudPromesa"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/promesas/verificar": {
+      "post": {
+        "tags": [
+          "promesas"
+        ],
+        "summary": "Verifica una promesa con la llave pública (lo mismo que hace la tablet sin conexión)",
+        "operationId": "verificar_v1_promesas_verificar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudVerificacion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/promesas/llave-publica": {
+      "get": {
+        "tags": [
+          "promesas"
+        ],
+        "summary": "Llave pública que se instala en las tiendas",
+        "operationId": "llave_publica_v1_promesas_llave_publica_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/metricas": {
+      "get": {
+        "tags": [
+          "operación"
+        ],
+        "summary": "Indicadores del piloto calculados en vivo",
+        "operationId": "metricas_v1_metricas_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CandidataPolitica": {
+        "properties": {
+          "promo": {
+            "type": "string",
+            "title": "Promo"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^POL-\\d{2}$",
+            "title": "Id"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "publicada": {
+            "type": "string",
+            "title": "Publicada"
+          },
+          "vigente_desde": {
+            "type": "string",
+            "title": "Vigente Desde"
+          },
+          "vigente_hasta": {
+            "type": "string",
+            "title": "Vigente Hasta"
+          },
+          "categorias_elegibles": {
+            "items": {
+              "$ref": "#/components/schemas/Categoria"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Categorias Elegibles"
+          },
+          "minimo_items": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Minimo Items",
+            "default": 2
+          },
+          "descuento_segunda": {
+            "type": "number",
+            "maximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Descuento Segunda"
+          },
+          "requiere_cliente_activo": {
+            "type": "boolean",
+            "title": "Requiere Cliente Activo"
+          },
+          "tiendas": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "string",
+                "const": "TODAS"
+              }
+            ],
+            "title": "Tiendas",
+            "default": "TODAS"
+          },
+          "aprobaciones": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Aprobaciones",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "promo",
+          "id",
+          "version",
+          "publicada",
+          "vigente_desde",
+          "vigente_hasta",
+          "categorias_elegibles",
+          "descuento_segunda",
+          "requiere_cliente_activo"
+        ],
+        "title": "CandidataPolitica",
+        "description": "Versión que se quiere publicar; el linter la revisa antes de publicarla."
+      },
+      "Categoria": {
+        "type": "string",
+        "enum": [
+          "bebida_caliente",
+          "te",
+          "bebida_fria",
+          "alimento"
+        ],
+        "title": "Categoria"
+      },
+      "CompensacionSolicitada": {
+        "properties": {
+          "monto": {
+            "type": "integer",
+            "maximum": 5000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Monto",
+            "description": "COP"
+          },
+          "motivo": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Motivo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "monto",
+          "motivo"
+        ],
+        "title": "CompensacionSolicitada"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Item": {
+        "properties": {
+          "sku": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Sku",
+            "examples": [
+              "CAPUCHINO"
+            ]
+          },
+          "categoria": {
+            "$ref": "#/components/schemas/Categoria"
+          },
+          "precio": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Precio",
+            "description": "Precio unitario en COP"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sku",
+          "categoria",
+          "precio"
+        ],
+        "title": "Item"
+      },
+      "PoliticaRef": {
+        "properties": {
+          "politica": {
+            "type": "string",
+            "pattern": "^POL-\\d{2}$",
+            "title": "Politica"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "politica"
+        ],
+        "title": "PoliticaRef"
+      },
+      "SolicitudAprobacion": {
+        "properties": {
+          "aprobador": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 3,
+            "title": "Aprobador"
+          },
+          "aprobada": {
+            "type": "boolean",
+            "title": "Aprobada"
+          },
+          "nota": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Nota",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "aprobador",
+          "aprobada"
+        ],
+        "title": "SolicitudAprobacion"
+      },
+      "SolicitudDecision": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{6,64}$",
+            "title": "Request Id",
+            "description": "Clave de idempotencia definida por el cliente"
+          },
+          "tienda_id": {
+            "type": "string",
+            "pattern": "^T(0[1-9]|[1-5][0-9]|6[0-5])$",
+            "title": "Tienda Id",
+            "examples": [
+              "T01"
+            ]
+          },
+          "canal": {
+            "type": "string",
+            "enum": [
+              "APP",
+              "POS",
+              "WEB",
+              "SERVICIO"
+            ],
+            "title": "Canal"
+          },
+          "fecha_hora": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fecha Hora"
+          },
+          "cliente_ref": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 3,
+            "title": "Cliente Ref",
+            "description": "Seudónimo del cliente, nunca datos personales"
+          },
+          "cliente_activo": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cliente Activo",
+            "description": "¿Cliente activo del programa? null = dato desconocido"
+          },
+          "codigo_promo": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 2,
+            "title": "Codigo Promo",
+            "examples": [
+              "CAFE2"
+            ]
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Items"
+          },
+          "promocion_mostrada": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PoliticaRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Qué versión le mostró el canal al cliente (para medir coherencia)"
+          },
+          "compensacion_solicitada": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompensacionSolicitada"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "tienda_id",
+          "canal",
+          "fecha_hora",
+          "cliente_ref",
+          "codigo_promo",
+          "items"
+        ],
+        "title": "SolicitudDecision"
+      },
+      "SolicitudObjecion": {
+        "properties": {
+          "motivo": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Motivo"
+          },
+          "canal": {
+            "type": "string",
+            "enum": [
+              "APP",
+              "POS",
+              "WEB",
+              "SERVICIO"
+            ],
+            "title": "Canal",
+            "default": "APP"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "motivo"
+        ],
+        "title": "SolicitudObjecion"
+      },
+      "SolicitudPromesa": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{6,64}$",
+            "title": "Request Id"
+          },
+          "codigo_promo": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 2,
+            "title": "Codigo Promo"
+          },
+          "cliente_ref": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 3,
+            "title": "Cliente Ref"
+          },
+          "fecha_hora": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fecha Hora",
+            "description": "Momento de emisión"
+          },
+          "tienda_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^T(0[1-9]|[1-5][0-9]|6[0-5])$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tienda Id",
+            "description": "Opcional: restringe a una tienda"
+          },
+          "horas_validez": {
+            "type": "integer",
+            "maximum": 72.0,
+            "minimum": 1.0,
+            "title": "Horas Validez",
+            "default": 12
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "codigo_promo",
+          "cliente_ref",
+          "fecha_hora"
+        ],
+        "title": "SolicitudPromesa"
+      },
+      "SolicitudVerificacion": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 10,
+            "title": "Token"
+          },
+          "tienda_id": {
+            "type": "string",
+            "pattern": "^T(0[1-9]|[1-5][0-9]|6[0-5])$",
+            "title": "Tienda Id"
+          },
+          "fecha_hora": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fecha Hora",
+            "description": "Reloj de la caja"
+          },
+          "registrar_canje": {
+            "type": "boolean",
+            "title": "Registrar Canje",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "token",
+          "tienda_id",
+          "fecha_hora"
+        ],
+        "title": "SolicitudVerificacion"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

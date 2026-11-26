@@ -1,0 +1,49 @@
+{
+  "_descripcion": "Registro de políticas de Café Origen (datos FICTICIOS basados en E07 y en la hoja Reglas de 05_Datos_Cafe_Origen.xlsx). Los campos marcados en 'supuestos' NO son hechos del expediente.",
+  "promociones": {
+    "CAFE2": {
+      "nombre": "CAFÉ2 - segunda bebida con descuento",
+      "precedencia": null,
+      "versiones": [
+        {
+          "id": "POL-01",
+          "version": 1,
+          "publicada": "2026-03-01",
+          "vigente_desde": "2026-03-01",
+          "vigente_hasta": "2026-03-31",
+          "categorias_elegibles": ["bebida_caliente"],
+          "minimo_items": 2,
+          "descuento_segunda": 0.20,
+          "requiere_cliente_activo": false,
+          "tiendas": "TODAS",
+          "aprobaciones": ["comercial", "operaciones"],
+          "fuente": "E07 (POL-01 v1); hoja Reglas fila POL-01",
+          "nota": "No consta sustitución",
+          "supuestos": [
+            "Las aprobaciones de comercial y operaciones son un supuesto de demostración: el expediente no las registra.",
+            "El 20 % se aplica a la más barata de las dos bebidas elegibles más caras (una vez por transacción)."
+          ]
+        },
+        {
+          "id": "POL-02",
+          "version": 2,
+          "publicada": "2026-03-15",
+          "vigente_desde": "2026-03-15",
+          "vigente_hasta": "2026-03-31",
+          "categorias_elegibles": ["bebida_caliente", "te"],
+          "minimo_items": 2,
+          "descuento_segunda": 0.20,
+          "requiere_cliente_activo": true,
+          "tiendas": "TODAS",
+          "aprobaciones": [],
+          "fuente": "E07 (POL-02 v2); hoja Reglas fila POL-02",
+          "nota": "No consta despliegue en todas las tiendas",
+          "supuestos": [
+            "Hereda de POL-01 el descuento del 20 % y el vencimiento del 31 de marzo (E07 no lo dice explícitamente).",
+            "Sin aprobaciones registradas: no consta acta (E07, E09)."
+          ]
+        }
+      ]
+    }
+  }
+}
