@@ -15,11 +15,11 @@ python -m uvicorn app.main:app --port 8000   # y luego: python demo.py
 
 ## Entregables del proyecto
 
-- Informe principal (máx. 12 páginas): *se entrega por correo*
-- Documento ejecutivo (1 página): *se entrega por correo*
-- Archivo de costos e indicadores (Excel): *se entrega por correo*
+- Informe principal (máx. 12 páginas): [`MarlioCharry_VarA_Informe.pdf`](MarlioCharry_VarA_Informe.pdf)
+- Documento ejecutivo (1 página): [`MarlioCharry_VarA_Ejecutivo.pdf`](MarlioCharry_VarA_Ejecutivo.pdf)
+- Archivo de costos e indicadores (Excel): [`MarlioCharry_VarA_Costos_Indicadores.xlsx`](MarlioCharry_VarA_Costos_Indicadores.xlsx)
 - Código, datos y pruebas: [este repositorio](https://github.com/MarlioCharryECI/TDSE-ProyectoFinal-CafeOrigen) ([`app/`](app/), [`data/`](data/), [`tests/`](tests/))
-- Video de 2 a 4 minutos (MP4): *se entrega por correo*
+- Video de 2 a 4 minutos (MP4)
 
 > Todos los datos son ficticios y salen del expediente (E07) y de la hoja `Reglas` de `05_Datos_Cafe_Origen.xlsx`.
 > Lo que no consta en el expediente está marcado como **supuesto** en `data/politicas.json`.
@@ -52,7 +52,8 @@ se puede auditar. La justificación está en la sección 3 del informe.
 ## Instalación
 
 ```bash
-cd sello-origen
+git clone https://github.com/MarlioCharryECI/TDSE-ProyectoFinal-CafeOrigen
+cd TDSE-ProyectoFinal-CafeOrigen
 python -m venv .venv
 # Windows: .venv\Scripts\activate     macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
@@ -210,7 +211,7 @@ Códigos: `ENTRADA_INVALIDA` (422), `ROL_NO_AUTORIZADO` (403), `DECISION_NO_EXIS
 ## Estructura
 
 ```
-sello-origen/
+TDSE-ProyectoFinal-CafeOrigen/
 ├── app/
 │   ├── main.py          API, errores, trazas, endpoints
 │   ├── modelos.py       contratos de entrada (Pydantic)
@@ -225,7 +226,11 @@ sello-origen/
 ├── tests/               28 pruebas
 ├── demo.py              demostración para el video
 ├── verificador_tienda.py   verificador sin conexión
-└── requirements.txt
+├── requirements.txt
+├── .github/workflows/pruebas.yml   integración continua (pytest en cada cambio)
+├── MarlioCharry_VarA_Informe.pdf
+├── MarlioCharry_VarA_Ejecutivo.pdf
+└── MarlioCharry_VarA_Costos_Indicadores.xlsx
 ```
 
 ## Uso de IA
