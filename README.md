@@ -1,7 +1,25 @@
 # Sello Origen: prototipo funcional
 
+![Pruebas](https://github.com/MarlioCharryECI/TDSE-ProyectoFinal-CafeOrigen/actions/workflows/pruebas.yml/badge.svg)
+
 **Estudiante:** Marlio Charry · **Variación:** A · Confianza
 **Curso:** Transformación Digital y Sistemas Empresariales · Proyecto final Café Origen (caso ficticio)
+
+## Inicio rápido
+
+```bash
+pip install -r requirements.txt
+python -m pytest -v
+python -m uvicorn app.main:app --port 8000   # y luego: python demo.py
+```
+
+## Entregables del proyecto
+
+- Informe principal (máx. 12 páginas): *se entrega por correo*
+- Documento ejecutivo (1 página): *se entrega por correo*
+- Archivo de costos e indicadores (Excel): *se entrega por correo*
+- Código, datos y pruebas: [este repositorio](https://github.com/MarlioCharryECI/TDSE-ProyectoFinal-CafeOrigen) ([`app/`](app/), [`data/`](data/), [`tests/`](tests/))
+- Video de 2 a 4 minutos (MP4): *se entrega por correo*
 
 > Todos los datos son ficticios y salen del expediente (E07) y de la hoja `Reglas` de `05_Datos_Cafe_Origen.xlsx`.
 > Lo que no consta en el expediente está marcado como **supuesto** en `data/politicas.json`.
