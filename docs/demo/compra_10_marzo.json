@@ -1,0 +1,13 @@
+{
+  "request_id": "REQ-VIDEO-10MAR",
+  "tienda_id": "T01",
+  "canal": "POS",
+  "fecha_hora": "2026-03-10T10:00:00-05:00",
+  "cliente_ref": "CLI-0001",
+  "cliente_activo": false,
+  "codigo_promo": "CAFE2",
+  "items": [
+    {"sku": "CAPUCHINO", "categoria": "bebida_caliente", "precio": 9000},
+    {"sku": "AMERICANO", "categoria": "bebida_caliente", "precio": 6000}
+  ]
+}

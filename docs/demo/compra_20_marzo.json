@@ -1,0 +1,14 @@
+{
+  "request_id": "REQ-VIDEO-20MAR",
+  "tienda_id": "T01",
+  "canal": "POS",
+  "fecha_hora": "2026-03-20T10:00:00-05:00",
+  "cliente_ref": "CLI-0001",
+  "cliente_activo": false,
+  "codigo_promo": "CAFE2",
+  "items": [
+    {"sku": "CAPUCHINO", "categoria": "bebida_caliente", "precio": 9000},
+    {"sku": "AMERICANO", "categoria": "bebida_caliente", "precio": 6000}
+  ],
+  "compensacion_solicitada": {"monto": 15000, "motivo": "La caja no reconoció el beneficio de la app"}
+}

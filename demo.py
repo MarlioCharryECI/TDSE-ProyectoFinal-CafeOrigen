@@ -1,19 +1,24 @@
 """Demostración guiada para el video. Requiere el servidor corriendo:
     python -m uvicorn app.main:app --port 8000
 y luego:
-    python demo.py
+    python demo.py            (todos los casos seguidos)
+    python demo.py --pausa    (espera Enter antes de cada caso)
 """
 import json
 import sys
 
 import httpx
 
-URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8000"
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+URL = ARGS[0] if ARGS else "http://localhost:8000"
+PAUSA = "--pausa" in sys.argv
 ITEMS = [{"sku": "CAPUCHINO", "categoria": "bebida_caliente", "precio": 9000},
          {"sku": "AMERICANO", "categoria": "bebida_caliente", "precio": 6000}]
 
 
 def caso(titulo, metodo, ruta, body=None, campos=None, headers=None):
+    if PAUSA:
+        input(f"\n[Enter] {titulo} ")
     print("\n" + "=" * 78 + f"\n{titulo}\n" + "=" * 78)
     r = httpx.request(metodo, URL + ruta, json=body, headers=headers, timeout=10)
     d = r.json()
